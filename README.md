@@ -9,7 +9,7 @@ BuildingLink doesn't offer a public API for residents. This tool authenticates v
 ## Setup
 
 ```bash
-git clone https://github.com/charlesbine/buildinglink.git
+git clone https://github.com/metaember/buildinglink.git
 cd buildinglink
 cp .env.example .env
 # Edit .env with your credentials
