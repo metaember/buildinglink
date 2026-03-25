@@ -1,0 +1,12 @@
+[project]
+name = "buildinglink"
+version = "0.1.0"
+description = "Fetch pending deliveries from BuildingLink and publish to MQTT for Home Assistant"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "paho-mqtt>=2.1.0",
+]
+
+[project.scripts]
+buildinglink = "buildinglink:main"
