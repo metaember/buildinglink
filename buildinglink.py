@@ -26,6 +26,7 @@ import logging
 import os
 import re
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -213,6 +214,8 @@ def main() -> None:
     parser.add_argument("--mqtt-password", default=os.environ.get("MQTT_PASSWORD"))
     parser.add_argument("--mqtt-topic-prefix", default=os.environ.get("MQTT_TOPIC_PREFIX", "buildinglink"))
     parser.add_argument("--interval", type=int, default=0, help="Poll interval in seconds (0 = run once)")
+    parser.add_argument("--web", action="store_true", help="Serve web UI")
+    parser.add_argument("--web-port", type=int, default=int(os.environ.get("WEB_PORT", "8099")))
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -227,6 +230,10 @@ def main() -> None:
     username = _get_env("BUILDINGLINK_USERNAME")
     password = _get_env("BUILDINGLINK_PASSWORD")
     api_key = _get_env("BUILDINGLINK_API_KEY")
+
+    if args.web:
+        from web import start_server, update_state
+        threading.Thread(target=start_server, args=(args.web_port,), daemon=True).start()
 
     while True:
         try:
@@ -244,12 +251,18 @@ def main() -> None:
                     topic_prefix=args.mqtt_topic_prefix,
                 )
 
+            if args.web:
+                update_state(deliveries)
+
             # Always print JSON to stdout
             output = {"count": len(deliveries), "deliveries": deliveries}
             print(json.dumps(output))
 
         except Exception as e:
             log.error("Failed: %s", e)
+            if args.web:
+                from web import update_state
+                update_state([], error=str(e))
             if not args.interval:
                 print(json.dumps({"count": -1, "error": str(e), "deliveries": []}))
                 sys.exit(1)

@@ -5,7 +5,9 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN pip install --no-cache-dir uv && uv sync --frozen --no-dev
 
-COPY buildinglink.py .
+COPY buildinglink.py web.py ./
+
+EXPOSE 8099
 
 ENTRYPOINT ["uv", "run", "python", "buildinglink.py"]
-CMD ["--mqtt", "--interval", "900"]
+CMD ["--mqtt", "--web", "--interval", "900"]

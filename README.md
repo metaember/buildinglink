@@ -27,6 +27,7 @@ cp .env.example .env
 | `MQTT_USERNAME` | No | MQTT username |
 | `MQTT_PASSWORD` | No | MQTT password |
 | `MQTT_TOPIC_PREFIX` | No | MQTT topic prefix (default: `buildinglink`) |
+| `WEB_PORT` | No | Web UI port (default: `8099`) |
 
 ### Finding your API key
 
@@ -65,6 +66,14 @@ uv run buildinglink --mqtt --mqtt-broker 192.168.1.x
 
 This publishes an auto-discovery config to MQTT. Home Assistant will automatically create a `sensor.buildinglink_deliveries` entity with the delivery count as state and full delivery details as attributes.
 
+### Web UI
+
+```bash
+uv run buildinglink --web --interval 900
+```
+
+Serves a minimal status page at `http://localhost:8099` with a dark theme, color-coded delivery count, and auto-refresh. Also exposes a JSON API at `/api/deliveries`.
+
 ### Run on a loop (Docker)
 
 ```bash
@@ -77,7 +86,7 @@ Polls every 900 seconds (15 minutes).
 
 ```bash
 docker build -t buildinglink .
-docker run --env-file .env buildinglink --mqtt --mqtt-broker 192.168.1.x --interval 900
+docker run --env-file .env -p 8099:8099 buildinglink --mqtt --web --mqtt-broker 192.168.1.x --interval 900
 ```
 
 Or with docker-compose:
@@ -87,7 +96,9 @@ services:
   buildinglink:
     build: .
     env_file: .env
-    command: ["--mqtt", "--mqtt-broker", "mosquitto", "--interval", "900"]
+    ports:
+      - "8099:8099"
+    command: ["--mqtt", "--web", "--mqtt-broker", "mosquitto", "--interval", "900"]
     restart: unless-stopped
 ```
 
@@ -112,7 +123,7 @@ automation:
         entity_id: sensor.buildinglink_deliveries
         above: 0
     action:
-      - service: notify.mobile_app_charles
+      - service: notify.mobile_app_your_phone
         data:
           title: "Package arrived"
           message: >
